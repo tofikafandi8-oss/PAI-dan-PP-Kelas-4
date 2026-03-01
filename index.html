@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Interaktif: Pembelajaran Pancasila & PAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAFAF9; 
+        }
+
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            direction: rtl;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chosen Palette: Warm Neutrals with Teal and Amber accents */
+        /* Application Structure Plan: A dashboard-style learning app consisting of a Home View (Subject Selection), a Quiz/Learning View (Interactive Q&A with immediate rationale feedback), and a Results View (Data visualization of performance). This structure prioritizes active recall and immediate contextual learning over passive reading, making the educational content highly engaging. */
+        /* Visualization & Content Choices: 
+           1. Subject Selection -> Goal: Organize -> Card Layout -> Justification: Easy visual entry point. Method: HTML/Tailwind.
+           2. Quiz Interface -> Goal: Inform & Engage -> Interactive Buttons & Text reveals -> Justification: Step-by-step cognitive load management. Method: JS DOM manipulation.
+           3. Performance Summary -> Goal: Inform -> Donut Chart -> Justification: Clear proportion of correct/incorrect answers. Method: Chart.js Canvas. 
+           CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. */
+    </style>
+</head>
+<body class="text-stone-800 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="app.goHome()">
+                <div class="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">P</div>
+                <h1 class="text-xl font-bold tracking-tight text-stone-800">Cerdas<span class="text-teal-600">Interaktif</span></h1>
+            </div>
+            <div id="header-stats" class="hidden flex items-center gap-4 text-sm font-medium">
+                <span class="bg-stone-100 px-3 py-1 rounded-full text-stone-600">Skor: <span id="header-score" class="text-teal-700 font-bold">0</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-container" class="flex-grow w-full max-w-4xl mx-auto px-4 py-8">
+        <!-- Content injected by JS -->
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-6 text-center text-sm mt-auto">
+        <p>Sistem Pembelajaran Interaktif &copy; 2026</p>
+    </footer>
+
+    <script>
+        const quizData = {
+            pancasila: {
+                title: "Pendidikan Pancasila: Identitas & Budaya",
+                description: "Eksplorasi kekayaan budaya Nusantara, rumah adat, tarian, dan peran bahasa Indonesia sebagai pemersatu bangsa.",
+                icon: "🏛️",
+                color: "bg-amber-100 text-amber-800 border-amber-200",
+                buttonColor: "bg-amber-600 hover:bg-amber-700",
+                questions: [
+                    {
+                        q: "Sebagai seorang pelajar, manakah dari tindakan berikut yang merupakan contoh nyata sikap bangga berbahasa Indonesia di lingkungan sekolah?",
+                        options: [
+                            "Menggunakan bahasa Indonesia yang baik dan benar saat berbicara dengan guru dan teman.",
+                            "Selalu menggunakan bahasa asing agar terlihat lebih pintar di depan teman-teman.",
+                            "Menolak mempelajari bahasa daerah karena menganggapnya tidak modern.",
+                            "Menggunakan bahasa gaul yang berlebihan dalam setiap tugas menulis laporan."
+                        ],
+                        correct: 0,
+                        rationale: "Menggunakan bahasa resmi secara tepat menunjukkan penghormatan dan kebanggaan terhadap identitas nasional di lembaga pendidikan.",
+                        hint: "Pikirkan tentang cara berkomunikasi yang menghargai aturan tata bahasa nasional."
+                    },
+                    {
+                        q: "Rumah Gadang merupakan rumah adat yang memiliki ciri khas atap menyerupai tanduk kerbau. Dari daerah manakah rumah adat ini berasal?",
+                        options: [
+                            "Kalimantan Timur",
+                            "Jawa Tengah",
+                            "Sumatera Barat",
+                            "Papua"
+                        ],
+                        correct: 2,
+                        rationale: "Rumah Gadang adalah rumah tradisional ikonik dari masyarakat Minangkabau di Sumatera Barat.",
+                        hint: "Provinsi ini terletak di bagian barat pulau Sumatera dan dihuni oleh suku Minangkabau."
+                    },
+                    {
+                        q: "Suku Asmat dan Suku Dani merupakan suku bangsa yang tinggal di pulau...",
+                        options: [
+                            "Jawa",
+                            "Papua",
+                            "Sumatera",
+                            "Kalimantan"
+                        ],
+                        correct: 1,
+                        rationale: "Suku Asmat dan Dani adalah dua suku terbesar dan paling dikenal yang mendiami wilayah Papua.",
+                        hint: "Pulau ini memiliki bentuk menyerupai burung cendrawasih di peta Indonesia."
+                    },
+                    {
+                        q: "Tari Gambyong dan Tari Serimpi merupakan tarian tradisional yang sangat anggun dan lemah lembut. Tarian ini berasal dari daerah...",
+                        options: [
+                            "Bali",
+                            "Aceh",
+                            "Sulawesi Selatan",
+                            "Jawa Tengah"
+                        ],
+                        correct: 3,
+                        rationale: "Tarian tersebut merupakan warisan budaya keraton yang berkembang di wilayah Jawa Tengah, seperti Solo dan sekitarnya.",
+                        hint: "Ciri khas tariannya adalah gerakan jari yang lentur dan diiringi musik gamelan."
+                    }
+                ]
+            },
+            pai: {
+                title: "Pendidikan Agama Islam: Surah At-Tin",
+                description: "Pelajari makna, pesan pokok, dan hukum bacaan tajwid (Nun Sukun/Tanwin) yang terdapat dalam Surah At-Tin.",
+                icon: "📖",
+                color: "bg-teal-100 text-teal-800 border-teal-200",
+                buttonColor: "bg-teal-600 hover:bg-teal-700",
+                questions: [
+                    {
+                        q: "Dalam Surah At-Tin ayat pertama terdapat lafaz 'Wattiini wazzaituun' <br/><span class='arabic-text block mt-2 text-right'>وَالتِّيْنِ وَالزَّيْتُوْنِ</span> <br/>Apa pesan pokok yang tersirat dari penyebutan buah Tin dan Zaitun tersebut?",
+                        options: [
+                            "Menginformasikan bahwa buah tersebut adalah makanan pokok penduduk surga.",
+                            "Menunjukkan kemuliaan tempat-tempat tertentu di mana para nabi menerima wahyu.",
+                            "Perintah Allah agar manusia hanya memakan buah-buahan tersebut.",
+                            "Larangan menebang pohon Tin dan Zaitun."
+                        ],
+                        correct: 1,
+                        rationale: "Buah Tin dan Zaitun merujuk pada wilayah Baitul Maqdis di Palestina, tempat diutusnya Nabi Isa a.s.",
+                        hint: "Ingatlah bahwa nama buah ini merujuk pada lokasi sejarah para nabi."
+                    },
+                    {
+                        q: "Perhatikan potongan ayat ke-4: 'fii ahsani taqwiim' <br/><span class='arabic-text block mt-2 text-right'>فِيْٓ اَحْسَنِ تَقْوِيْمٍ</span> <br/>Terdapat hukum bacaan apakah pada kata 'ahsani' jika dilihat dari hukum Nun Sukun/Tanwin (jika dibaca sambung dari ayat sebelumnya)?",
+                        options: [
+                            "Ikhfa Haqiqi",
+                            "Idgham Bighunnah",
+                            "Izhar Halqi",
+                            "Iqlab"
+                        ],
+                        correct: 2,
+                        rationale: "Jika dibaca washal (sambung) dari ayat sebelumnya yang berakhiran tanwin bertemu Alif/Hamzah pada 'Ahsani', maka dibaca jelas karena Hamzah adalah huruf halqi.",
+                        hint: "Huruf Alif/Hamzah ( ا ) adalah salah satu huruf tenggorokan."
+                    },
+                    {
+                        q: "Pada ayat ke-6 terdapat kalimat 'ajrun ghairu mamnuun' <br/><span class='arabic-text block mt-2 text-right'>اَجْرٌ غَيْرُ مَمْنُوْنٍ</span> <br/>Terdapat hukum bacaan apa pada lafaz 'ajrun' (Tanwin bertemu Ghain)?",
+                        options: [
+                            "Izhar Halqi",
+                            "Ikhfa Haqiqi",
+                            "Idgham Bilaghunnah",
+                            "Iqlab"
+                        ],
+                        correct: 0,
+                        rationale: "Tanwin (dhommatain) bertemu huruf Ghain ( غ ) harus dibaca jelas karena Ghain adalah huruf halqi (tenggorokan).",
+                        hint: "Huruf Ghain adalah huruf tenggorokan, maka suaranya harus jelas."
+                    },
+                    {
+                        q: "Ayat ke-5 berbunyi 'Thumma radadnaahu asfala saafiliin' <br/><span class='arabic-text block mt-2 text-right'>ثُمَّ رَدَدْنٰهُ اَسْفَلَ سَافِلِيْنَ</span> <br/>Pesan pokok dari ayat ini adalah manusia bisa jatuh ke derajat yang paling rendah jika...",
+                        options: [
+                            "Tidak beriman dan tidak beramal saleh.",
+                            "Tidak memiliki harta yang banyak.",
+                            "Memiliki cacat fisik sejak lahir.",
+                            "Sering bepergian ke luar negeri."
+                        ],
+                        correct: 0,
+                        rationale: "Kemuliaan manusia terjaga oleh iman dan amal; tanpa keduanya, manusia lebih rendah dari hewan.",
+                        hint: "Kunci keselamatan manusia disebutkan di ayat selanjutnya (ayat 6)."
+                    }
+                ]
+            }
+        };
+
+        const appState = {
+            currentSubject: null,
+            currentIndex: 0,
+            score: 0,
+            answers: [], 
+            isAnswered: false,
+            chartInstance: null
+        };
+
+        const container = document.getElementById('app-container');
+        const headerStats = document.getElementById('header-stats');
+        const headerScore = document.getElementById('header-score');
+
+        const app = {
+            init() {
+                this.renderHome();
+            },
+
+            goHome() {
+                appState.currentSubject = null;
+                appState.currentIndex = 0;
+                appState.score = 0;
+                appState.answers = [];
+                headerStats.classList.add('hidden');
+                this.renderHome();
+            },
+
+            renderHome() {
+                let html = `
+                    <div class="fade-in max-w-3xl mx-auto">
+                        <div class="text-center mb-10">
+                            <h2 class="text-3xl font-bold text-stone-800 mb-4">Pilih Modul Pembelajaran</h2>
+                            <p class="text-stone-600">Aplikasi interaktif ini dirancang untuk menguji dan memperdalam pemahaman Anda melalui kuis kontekstual. Silakan pilih topik di bawah ini untuk memulai evaluasi interaktif.</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                `;
+
+                for (const [key, data] of Object.entries(quizData)) {
+                    html += `
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200 hover:shadow-md transition cursor-pointer flex flex-col h-full" onclick="app.startSubject('${key}')">
+                            <div class="w-14 h-14 ${data.color} rounded-xl flex items-center justify-center text-2xl mb-4 border">
+                                ${data.icon}
+                            </div>
+                            <h3 class="text-xl font-bold text-stone-800 mb-2">${data.title}</h3>
+                            <p class="text-stone-600 text-sm mb-6 flex-grow">${data.description}</p>
+                            <button class="w-full py-3 px-4 ${data.buttonColor} text-white font-semibold rounded-xl shadow-sm transition mt-auto">
+                                Mulai Belajar &rarr;
+                            </button>
+                        </div>
+                    `;
+                }
+
+                html += `</div></div>`;
+                container.innerHTML = html;
+            },
+
+            startSubject(subjectKey) {
+                appState.currentSubject = subjectKey;
+                appState.currentIndex = 0;
+                appState.score = 0;
+                appState.answers = [];
+                headerStats.classList.remove('hidden');
+                this.updateScore();
+                this.renderQuiz();
+            },
+
+            updateScore() {
+                headerScore.innerText = appState.score;
+            },
+
+            renderQuiz() {
+                const subject = quizData[appState.currentSubject];
+                const questionData = subject.questions[appState.currentIndex];
+                appState.isAnswered = false;
+
+                let progressPct = ((appState.currentIndex) / subject.questions.length) * 100;
+
+                let html = `
+                    <div class="fade-in max-w-2xl mx-auto">
+                        
+                        <div class="mb-8">
+                            <div class="flex justify-between text-sm font-semibold text-stone-500 mb-2">
+                                <span class="uppercase tracking-wider">${subject.title}</span>
+                                <span>Pertanyaan ${appState.currentIndex + 1} dari ${subject.questions.length}</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2">
+                                <div class="bg-teal-500 h-2 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8 mb-6">
+                            <h3 class="text-xl font-semibold text-stone-800 mb-6 leading-relaxed">${questionData.q}</h3>
+                            
+                            <div class="space-y-3" id="options-container">
+                `;
+
+                questionData.options.forEach((opt, index) => {
+                    html += `
+                        <button onclick="app.selectAnswer(${index})" id="opt-${index}" class="w-full text-left p-4 rounded-xl border border-stone-200 hover:border-teal-500 hover:bg-teal-50 transition font-medium text-stone-700 flex items-start gap-3 group">
+                            <span class="w-6 h-6 rounded-full border border-stone-300 flex items-center justify-center flex-shrink-0 group-hover:border-teal-500 mt-0.5 text-xs text-stone-400 group-hover:text-teal-600">${String.fromCharCode(65 + index)}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+
+                html += `
+                            </div>
+                            
+                            <div class="mt-6 pt-6 border-t border-stone-100 flex justify-between items-center">
+                                <button onclick="app.toggleHint()" class="text-sm text-stone-500 hover:text-amber-600 flex items-center gap-1 transition">
+                                    <span class="text-lg">💡</span> Tampilkan Petunjuk
+                                </button>
+                            </div>
+                            <div id="hint-box" class="hidden mt-4 p-4 bg-amber-50 border border-amber-100 text-amber-800 rounded-xl text-sm">
+                                <strong>Petunjuk:</strong> ${questionData.hint}
+                            </div>
+                        </div>
+
+                        <div id="feedback-container" class="hidden mb-6"></div>
+
+                        <div class="flex justify-end hidden" id="next-btn-container">
+                            <button onclick="app.nextQuestion()" class="${subject.buttonColor} text-white px-6 py-3 rounded-xl font-semibold shadow-sm transition flex items-center gap-2">
+                                ${appState.currentIndex === subject.questions.length - 1 ? 'Selesai & Lihat Hasil' : 'Pertanyaan Selanjutnya'} &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+            },
+
+            toggleHint() {
+                const hintBox = document.getElementById('hint-box');
+                hintBox.classList.toggle('hidden');
+                hintBox.classList.add('fade-in');
+            },
+
+            selectAnswer(index) {
+                if (appState.isAnswered) return;
+                
+                appState.isAnswered = true;
+                const subject = quizData[appState.currentSubject];
+                const questionData = subject.questions[appState.currentIndex];
+                const isCorrect = index === questionData.correct;
+
+                appState.answers.push(isCorrect);
+
+                if (isCorrect) {
+                    appState.score += 25; 
+                    this.updateScore();
+                }
+
+                for (let i = 0; i < questionData.options.length; i++) {
+                    const btn = document.getElementById(`opt-${i}`);
+                    btn.classList.remove('hover:border-teal-500', 'hover:bg-teal-50', 'cursor-pointer');
+                    
+                    if (i === questionData.correct) {
+                        btn.classList.add('bg-teal-50', 'border-teal-500', 'text-teal-900');
+                        btn.innerHTML = btn.innerHTML.replace('border-stone-300', 'bg-teal-500 border-teal-500 text-white').replace('text-stone-400', 'text-white');
+                    } else if (i === index && !isCorrect) {
+                        btn.classList.add('bg-red-50', 'border-red-400', 'text-red-900');
+                        btn.innerHTML = btn.innerHTML.replace('border-stone-300', 'bg-red-500 border-red-500 text-white').replace('text-stone-400', 'text-white');
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                }
+
+                const feedbackHtml = `
+                    <div class="fade-in p-5 rounded-2xl ${isCorrect ? 'bg-teal-100 border border-teal-200 text-teal-900' : 'bg-red-100 border border-red-200 text-red-900'}">
+                        <div class="font-bold mb-2 flex items-center gap-2">
+                            <span class="text-xl">${isCorrect ? '✅ Benar!' : '❌ Kurang Tepat'}</span>
+                        </div>
+                        <p class="text-sm leading-relaxed">${questionData.rationale}</p>
+                    </div>
+                `;
+
+                document.getElementById('feedback-container').innerHTML = feedbackHtml;
+                document.getElementById('feedback-container').classList.remove('hidden');
+                document.getElementById('next-btn-container').classList.remove('hidden');
+            },
+
+            nextQuestion() {
+                const subject = quizData[appState.currentSubject];
+                if (appState.currentIndex < subject.questions.length - 1) {
+                    appState.currentIndex++;
+                    this.renderQuiz();
+                } else {
+                    this.renderResults();
+                }
+            },
+
+            renderResults() {
+                const subject = quizData[appState.currentSubject];
+                const correctCount = appState.answers.filter(a => a).length;
+                const incorrectCount = appState.answers.length - correctCount;
+                
+                let message = "";
+                if (correctCount === subject.questions.length) {
+                    message = "Luar Biasa! Pemahaman Anda sangat sempurna.";
+                } else if (correctCount >= subject.questions.length / 2) {
+                    message = "Kerja Bagus! Anda sudah memahami sebagian besar materi.";
+                } else {
+                    message = "Jangan Menyerah! Terus pelajari materi untuk hasil yang lebih baik.";
+                }
+
+                let html = `
+                    <div class="fade-in max-w-3xl mx-auto text-center">
+                        <h2 class="text-3xl font-bold text-stone-800 mb-2">Ringkasan Evaluasi</h2>
+                        <p class="text-stone-600 mb-8">${subject.title}</p>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-8 mb-8">
+                            <div class="grid md:grid-cols-2 gap-8 items-center">
+                                <div>
+                                    <div class="text-6xl font-bold text-teal-600 mb-4">${appState.score}</div>
+                                    <p class="text-lg font-medium text-stone-800 mb-2">${message}</p>
+                                    <p class="text-stone-500 text-sm mb-6">Anda menjawab ${correctCount} benar dari ${subject.questions.length} pertanyaan.</p>
+                                    
+                                    <button onclick="app.goHome()" class="w-full ${subject.buttonColor} text-white px-6 py-3 rounded-xl font-semibold shadow-sm transition">
+                                        Kembali ke Beranda
+                                    </button>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="resultsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-left bg-stone-100 rounded-xl p-6 border border-stone-200">
+                            <h4 class="font-bold text-stone-800 mb-2">Mengapa Pembelajaran Ini Penting?</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">
+                                Evaluasi interaktif ini tidak hanya menguji memori, tetapi melatih pemahaman kontekstual Anda terhadap materi. Analisis pada setiap pertanyaan membantu memperkuat konsep fundamental ${appState.currentSubject === 'pai' ? 'tajwid dan pesan moral Al-Qur\'an' : 'identitas kebangsaan dan keragaman budaya Indonesia'}.
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+                this.initChart(correctCount, incorrectCount);
+            },
+
+            initChart(correct, incorrect) {
+                const ctx = document.getElementById('resultsChart').getContext('2d');
+                
+                if (appState.chartInstance) {
+                    appState.chartInstance.destroy();
+                }
+
+                appState.chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Benar', 'Salah'],
+                        datasets: [{
+                            data: [correct, incorrect],
+                            backgroundColor: [
+                                '#0D9488', 
+                                '#F87171'  
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: { family: "'Plus Jakarta Sans', sans-serif" },
+                                    color: '#44403C',
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#292524',
+                                padding: 12,
+                                bodyFont: { family: "'Plus Jakarta Sans', sans-serif" },
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) { label += ': '; }
+                                        label += context.raw + ' Pertanyaan';
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+        };
+
+        window.onload = () => {
+            app.init();
+        };
+    </script>
+</body>
+</html>
